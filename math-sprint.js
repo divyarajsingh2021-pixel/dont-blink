@@ -342,6 +342,12 @@
 
       // Keyboard support
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.dom.leaderboardModal.classList.add('hidden');
+          this.dom.privacyModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space' && (!this.dom.leaderboardModal.classList.contains('hidden') || !this.dom.privacyModal.classList.contains('hidden'))) return;
         if (e.code === 'Space') {
           if (!this.isPlaying && this.dom.gameOverModal.classList.contains('hidden')) {
             e.preventDefault();
@@ -745,7 +751,7 @@
     shareWhatsApp() {
       const duelUrl = this.getDuelUrl();
       const text = `🔢 I just solved ${this.score} rapid equations in MATH SPRINT! Can your brain calculate faster than mine? Accept my challenge: ${duelUrl}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     copyDuelLink() {

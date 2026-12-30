@@ -305,6 +305,11 @@
 
       // Keyboard Controls
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.dom.leaderboardModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space' && (!this.dom.leaderboardModal.classList.contains('hidden'))) return;
         if (e.code === 'Space') {
           e.preventDefault();
           if (!this.isPlaying && this.dom.gameOverModal.classList.contains('hidden')) {
@@ -632,7 +637,7 @@
       const duelUrl = this.getDuelUrl();
       const score = Math.max(0, this.sequence.length - 1);
       const text = `🔮 I recalled a ${score}-step sequence in PATTERN SIMON! Can your working memory beat mine? Accept my challenge: ${duelUrl}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     copyDuelLink() {

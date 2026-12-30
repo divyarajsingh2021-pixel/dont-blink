@@ -287,6 +287,13 @@
       this.btnShareWhatsapp.addEventListener('click', () => this.shareWhatsApp());
       this.btnChallengeFriend.addEventListener('click', () => this.copyChallengeLink());
       this.btnDownloadCard.addEventListener('click', () => this.exportResultCard());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.leaderboardModal.classList.add('hidden');
+          if (this.privacyModal) this.privacyModal.classList.add('hidden');
+        }
+      });
     }
 
     startGame() {
@@ -528,9 +535,13 @@
     copyChallengeLink() {
       const score = Math.max(0, this.currentNumbers - 1);
       const link = this.getShareableLink();
-      navigator.clipboard.writeText(link).then(() => {
-        this.showToast(`Duel link copied! Beat ${score} Numbers`);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          this.showToast(`Duel link copied! Beat ${score} Numbers`);
+        }).catch(() => this.showToast('Link: ' + link));
+      } else {
+        this.showToast('Link: ' + link);
+      }
     }
 
     shareWhatsApp() {
@@ -538,7 +549,7 @@
       const rank = getChimpRank(score);
       const link = this.getShareableLink();
       const text = `🧠 CHIMP MEMORY: I remembered ${score} numbers after they vanished (${rank.title} ${rank.icon})! Can your working memory beat a chimp? Play here:\n${link}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     exportResultCard() {

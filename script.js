@@ -1282,7 +1282,7 @@
       const link = this.getShareableLink();
       const message = `⚡ DON'T BLINK: I scored an average reaction time of ${avg}ms (${rankTitle})! Think you're faster? Beat my score here:\n${link}`;
       const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-      window.open(waUrl, '_blank');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
     // -----------------------------------------------------------------------

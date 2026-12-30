@@ -260,6 +260,12 @@
       this.btnTrigger.addEventListener('click', () => this.toggleStopwatch());
 
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.leaderboardModal.classList.add('hidden');
+          this.privacyModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space' && (!this.leaderboardModal.classList.contains('hidden') || !this.privacyModal.classList.contains('hidden'))) return;
         if (e.code === 'Space') {
           e.preventDefault();
           if (!this.resultModal.classList.contains('hidden')) {
@@ -562,15 +568,19 @@
 
     copyChallengeLink() {
       const link = this.getShareableLink();
-      navigator.clipboard.writeText(link).then(() => {
-        this.showToast(`Duel link copied! Beat ±${this.lastDeltaMs}ms`);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          this.showToast(`Duel link copied! Beat ±${this.lastDeltaMs}ms`);
+        }).catch(() => this.showToast('Link: ' + link));
+      } else {
+        this.showToast('Link: ' + link);
+      }
     }
 
     shareWhatsApp() {
       const link = this.getShareableLink();
       const text = `⏱️ PERFECT 10.000: I stopped the timer at ${this.lastStoppedSeconds.toFixed(3)}s (only ±${this.lastDeltaMs}ms away from 10.000s)! Can your internal rhythm beat me? Try here:\n${link}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     exportResultCard() {

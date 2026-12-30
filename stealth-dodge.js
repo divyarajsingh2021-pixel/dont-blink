@@ -327,6 +327,11 @@
 
       // Keyboard Controls (WASD / Arrows)
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.dom.leaderboardModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space' && (!this.dom.leaderboardModal.classList.contains('hidden'))) return;
         this.keys[e.code] = true;
         if (e.code === 'Space') {
           e.preventDefault();
@@ -342,6 +347,8 @@
       window.addEventListener('keyup', (e) => {
         this.keys[e.code] = false;
       });
+
+      window.addEventListener('blur', () => { this.keys = {}; });
     }
 
     updateSoundIcons() {
@@ -511,6 +518,9 @@
           const diff = (this.elapsedSec - this.rivalTarget).toFixed(2);
           this.dom.rivalOutcomeText.textContent = `You outlasted ${this.rivalName} by ${diff}s! 🏆`;
           this.dom.rivalOutcomeText.style.color = '#10b981';
+        } else if (Math.abs(this.elapsedSec - this.rivalTarget) < 0.005) {
+          this.dom.rivalOutcomeText.textContent = `Dead tie with ${this.rivalName} at ${this.elapsedSec.toFixed(2)}s! 🤝`;
+          this.dom.rivalOutcomeText.style.color = '#f59e0b';
         } else {
           const diff = (this.rivalTarget - this.elapsedSec).toFixed(2);
           this.dom.rivalOutcomeText.textContent = `${this.rivalName} leads by ${diff}s. Rematch! ⚔️`;
@@ -624,7 +634,7 @@
     shareWhatsApp() {
       const duelUrl = this.getDuelUrl();
       const text = `🚀 I survived ${this.elapsedSec.toFixed(2)}s in STEALTH DODGE! Can your spatial reflexes outlast mine? Accept my challenge: ${duelUrl}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     copyDuelLink() {

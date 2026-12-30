@@ -74,6 +74,12 @@ jobs:
                 throw new Error(`${jsFile}: unguarded addEventListener on missing #${id}`);
               }
             }
+            if (/window\.open\([^;\n]+,\s*\x27_blank\x27\)/.test(js)) {
+              throw new Error(`${jsFile}: window.open(_blank) missing noopener,noreferrer`);
+            }
+            if (/clipboard\.writeText\(/.test(js) && !/\.catch\(/.test(js)) {
+              throw new Error(`${jsFile}: clipboard.writeText missing .catch fallback`);
+            }
             const definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
             for (const m of css.matchAll(/var\((--[a-zA-Z0-9_-]+)(?!\s*,)/g)) {
               if (!definedVars.has(m[1])) {
