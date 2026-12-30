@@ -267,7 +267,9 @@
         this.renderLeaderboard();
         this.leaderboardModal.classList.remove('hidden');
       });
-      this.btnOpenPrivacy.addEventListener('click', () => this.privacyModal.classList.remove('hidden'));
+      if (this.btnOpenPrivacy) {
+        this.btnOpenPrivacy.addEventListener('click', () => this.privacyModal.classList.remove('hidden'));
+      }
 
       this.btnAcceptChallenge.addEventListener('click', () => {
         this.incomingBanner.classList.add('hidden');
@@ -465,7 +467,8 @@
     }
 
     saveLeaderboard(numbers, rankTitle) {
-      const records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]'); } catch (_) {}
       records.push({
         numbers,
         rank: rankTitle,
@@ -478,7 +481,8 @@
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
-      const records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');

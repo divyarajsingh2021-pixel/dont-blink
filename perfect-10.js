@@ -290,7 +290,9 @@
         this.renderLeaderboard();
         this.leaderboardModal.classList.remove('hidden');
       });
-      this.btnOpenPrivacy.addEventListener('click', () => this.privacyModal.classList.remove('hidden'));
+      if (this.btnOpenPrivacy) {
+        this.btnOpenPrivacy.addEventListener('click', () => this.privacyModal.classList.remove('hidden'));
+      }
 
       this.btnAcceptChallenge.addEventListener('click', () => {
         this.incomingBanner.classList.add('hidden');
@@ -469,14 +471,16 @@
     }
 
     saveRecentAttempt(sec, deltaMs) {
-      const attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]');
+      let attempts = [];
+      try { attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]'); } catch (_) {}
       attempts.unshift({ sec: sec.toFixed(3), delta: deltaMs });
       localStorage.setItem('p10_recent_history', JSON.stringify(attempts.slice(0, 5)));
       this.renderRecentAttempts();
     }
 
     renderRecentAttempts() {
-      const attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]');
+      let attempts = [];
+      try { attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]'); } catch (_) {}
       this.attemptsPills.innerHTML = '';
       if (attempts.length === 0) {
         this.attemptsPills.innerHTML = '<span style="font-size:0.75rem; color:#64748b;">No recent attempts</span>';
@@ -491,7 +495,8 @@
     }
 
     saveLeaderboard(sec, deltaMs, rankTitle) {
-      const records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]'); } catch (_) {}
       records.push({
         stopTime: `${sec.toFixed(3)}s`,
         delta: `±${deltaMs}ms`,
@@ -506,7 +511,8 @@
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
-      const records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
