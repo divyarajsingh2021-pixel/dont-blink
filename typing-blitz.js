@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Word Bank
@@ -29,7 +33,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -245,7 +249,7 @@
       this.correctChars = 0;
       this.totalTypedChars = 0;
       this.completedWordsCount = 0;
-      this.bestWpm = parseInt(localStorage.getItem('tb_best_wpm') || '0', 10);
+      this.bestWpm = parseInt(_store.get('tb_best_wpm') || '0', 10);
       this.rivalTarget = null;
 
       this.updateSoundIcons();
@@ -347,13 +351,14 @@
       this.typeInput.disabled = false;
       this.typeInput.focus();
 
+      this.endTime = performance.now() + 30000;
       if (this.timerInterval) clearInterval(this.timerInterval);
       this.timerInterval = setInterval(() => this.tick(), 100);
     }
 
     tick() {
       if (!this.isRunning) return;
-      this.timeLeft -= 0.1;
+      this.timeLeft = Math.max(0, (this.endTime - performance.now()) / 1000);
 
       if (this.timeLeft <= 5.0) {
         this.hudTimer.classList.add('low-time');
@@ -481,7 +486,7 @@
       let isNewPb = false;
       if (finalWpm > this.bestWpm) {
         this.bestWpm = finalWpm;
-        localStorage.setItem('tb_best_wpm', finalWpm.toString());
+        _store.set('tb_best_wpm', finalWpm.toString());
         this.hudBest.textContent = this.bestWpm;
         isNewPb = true;
       }
@@ -529,7 +534,7 @@
 
     saveLeaderboard(wpm, acc, rankTitle) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('tb_leaderboard_wpm') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('tb_leaderboard_wpm') || '[]'); } catch (_) {}
       records.push({
         wpm,
         acc: `${acc}%`,
@@ -537,14 +542,14 @@
         date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
       });
       records.sort((a, b) => b.wpm - a.wpm);
-      localStorage.setItem('tb_leaderboard_wpm', JSON.stringify(records.slice(0, 15)));
+      _store.set('tb_leaderboard_wpm', JSON.stringify(records.slice(0, 15)));
     }
 
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('tb_leaderboard_wpm') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('tb_leaderboard_wpm') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
@@ -566,7 +571,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
     }
 

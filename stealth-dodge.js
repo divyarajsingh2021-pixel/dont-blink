@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine (Web Audio API)
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -97,7 +101,7 @@
 
     toggle() {
       this.enabled = !this.enabled;
-      localStorage.setItem('db_sound_enabled', this.enabled ? 'true' : 'false');
+      _store.set('db_sound_enabled', this.enabled ? 'true' : 'false');
       return this.enabled;
     }
   }
@@ -206,7 +210,7 @@
       this.elapsedSec = 0;
       this.grazes = 0;
       this.velocityMultiplier = 1.0;
-      this.bestTime = parseFloat(localStorage.getItem('db_dodge_best') || '0.00');
+      this.bestTime = parseFloat(_store.get('db_dodge_best') || '0.00');
 
       // Key states
       this.keys = {};
@@ -483,7 +487,7 @@
       const isNewPb = this.elapsedSec > this.bestTime;
       if (isNewPb) {
         this.bestTime = this.elapsedSec;
-        localStorage.setItem('db_dodge_best', this.bestTime.toString());
+        _store.set('db_dodge_best', this.bestTime.toString());
         this.dom.hudBest.textContent = `${this.bestTime.toFixed(2)}s`;
       }
 
@@ -582,7 +586,7 @@
     saveScoreToLeaderboard(sec, grazes) {
       if (sec <= 0) return;
       try {
-        const list = JSON.parse(localStorage.getItem('db_dodge_scores') || '[]');
+        const list = JSON.parse(_store.get('db_dodge_scores') || '[]');
         const rank = this.calculateRank(sec).title;
         list.push({
           score: `${sec.toFixed(2)}s`,
@@ -593,7 +597,7 @@
         });
         list.sort((a, b) => b.raw - a.raw);
         const top10 = list.slice(0, 10);
-        localStorage.setItem('db_dodge_scores', JSON.stringify(top10));
+        _store.set('db_dodge_scores', JSON.stringify(top10));
       } catch (e) {
         console.error('Failed to save score:', e);
       }
@@ -603,7 +607,7 @@
       const tbody = this.dom.leaderboardTbody;
       tbody.innerHTML = '';
       try {
-        const list = JSON.parse(localStorage.getItem('db_dodge_scores') || '[]');
+        const list = JSON.parse(_store.get('db_dodge_scores') || '[]');
         if (list.length === 0) {
           this.dom.leaderboardEmpty.classList.remove('hidden');
         } else {

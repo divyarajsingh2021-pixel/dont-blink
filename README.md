@@ -1,41 +1,48 @@
-# ⚡ DON'T BLINK — Reflex Arcade Mini-Game
+# DON'T BLINK — Cognitive Reflex Arcade
 
-An indie reaction-time challenge browser game configured for 1-click deployment on **Vercel** with **Google AdSense** monetization.
+A browser-based arcade suite of **10 cognitive, reflex, memory, math, and precision mini-games** built with vanilla HTML, CSS, and JavaScript for static deployment on **Vercel**.
 
----
+Live site: https://dont-blink-two.vercel.app/
 
-## 🚀 Deploying to Vercel
+## Games Included
 
-### Option 1: Vercel CLI (Recommended)
-From this directory:
+| # | Game | Route | Focus |
+|---|------|-------|-------|
+| 1 | Don't Blink | `/` | Reaction time with Classic, Tricky Flashes, Sudden Death & Daily Seed modes |
+| 2 | Color Rush | `/color-rush` | Optical shade discrimination under a countdown timer |
+| 3 | Perfect 10 | `/perfect-10` | Internal rhythm — stop the clock at 10.000s |
+| 4 | Target Blitz | `/target-blitz` | 30-second precision aim & combo speed |
+| 5 | Chimp Memory | `/chimp-memory` | Working memory number-sequence recall |
+| 6 | Typing Blitz | `/typing-blitz` | 30-second WPM typing sprint |
+| 7 | Math Sprint | `/math-sprint` | Rapid true/false arithmetic challenge |
+| 8 | Stack Tower | `/stack-tower` | Precision block-stacking timing |
+| 9 | Pattern Simon | `/pattern-simon` | Visual/audio sequence memory |
+| 10 | Stealth Dodge | `/stealth-dodge` | Obstacle evasion survival |
+
+## Features
+
+- **High-Precision Timing:** Uses `window.performance.now()` to avoid `setInterval` drift and measure reactions accurately.
+- **Offline Web Audio:** Synthesized arcade sound effects with zero external audio downloads.
+- **Duel Links & Share Cards:** Challenge URLs (`?vs=...`), WhatsApp sharing, and downloadable PNG result cards.
+- **Local Persistence:** Personal bests, leaderboards, and achievements stored safely in `localStorage` with fallbacks when storage is blocked or full.
+- **Accessibility:** Pinch-to-zoom enabled, `Escape` closes modals, `prefers-reduced-motion` respected.
+
+## Local Development
+
 ```bash
-npx vercel
+npx serve .
 ```
-- Set up and deploy: Choose **Yes** (`Y`)
-- Scope: Your Vercel account
-- Link to existing project: **No**
-- Project Name: `dont-blink-arcade`
-- Directory: `./` (hit Enter)
-- Want to modify settings: **No**
 
-To deploy directly to production:
+To deploy to Vercel:
+
 ```bash
 npx vercel --prod
 ```
 
-### Option 2: Deploy via GitHub / GitLab
-1. Push this folder to a GitHub repository.
-2. Go to [Vercel Dashboard](https://vercel.com/dashboard) and click **"Add New Project"**.
-3. Import your repository. Vercel will automatically detect `vercel.json` and deploy it instantly with custom SSL, clean URLs, and global edge caching!
+## CI Checks
 
----
+`.github/workflows/ci.yml` runs on pushes and pull requests to `main` to verify JS syntax (`node --check`), HTML viewports/canonicals/local links/10-game nav switcher, unguarded DOM listeners, `noopener,noreferrer` on `window.open`, clipboard fallbacks, undefined CSS variables, and valid `vercel.json`.
 
+## License
 
-## 🎮 Arcade Features
-
-- **High-Precision Timing:** Measured with sub-millisecond precision using `window.performance.now()`.
-- **4 Game Modes:** Classic 5-Round, Tricky Flashes (Deception), Sudden Death, and Daily Seed Challenge.
-- **Web Audio Sound Engine:** 100% offline synthesized 8-bit/arcade sound effects (no external audio files needed).
-- **Haptic Tactile Feedback:** Integrated with mobile `navigator.vibrate`.
-- **Viral Growth Engine:** Custom duel URLs (`?vs=...`), WhatsApp 1-click sharing, and dynamic 1200x675 exportable graphic result cards.
-- **Local Hall of Fame & 8 Achievements:** Persisted across sessions via `localStorage`.
+MIT — see [LICENSE](LICENSE).

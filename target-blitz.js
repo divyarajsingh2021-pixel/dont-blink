@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -212,7 +216,7 @@
       this.maxCombo = 0;
       this.activeTargets = new Map(); // id -> element
       this.targetIdCounter = 0;
-      this.bestHits = parseInt(localStorage.getItem('tb_best_hits') || '0', 10);
+      this.bestHits = parseInt(_store.get('tb_best_hits') || '0', 10);
       this.rivalTarget = null;
 
       this.updateSoundIcons();
@@ -294,7 +298,9 @@
       this.totalClicks = 0;
       this.combo = 0;
       this.maxCombo = 0;
+      this.activeTargets.forEach((item) => clearTimeout(item.timer));
       this.activeTargets.clear();
+      this.endTime = performance.now() + 30000;
       this.aimArena.innerHTML = '';
 
       this.hudScore.textContent = '0';
@@ -314,7 +320,7 @@
 
     tick() {
       if (!this.isRunning) return;
-      this.timeLeft -= 0.1;
+      this.timeLeft = Math.max(0, (this.endTime - performance.now()) / 1000);
 
       if (this.timeLeft <= 5.0) {
         this.hudTimer.classList.add('low-time');
@@ -465,7 +471,7 @@
       let isNewPb = false;
       if (finalHits > this.bestHits) {
         this.bestHits = finalHits;
-        localStorage.setItem('tb_best_hits', finalHits.toString());
+        _store.set('tb_best_hits', finalHits.toString());
         isNewPb = true;
       }
 
@@ -512,7 +518,7 @@
 
     saveLeaderboard(hits, acc, rankTitle) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('tb_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('tb_leaderboard') || '[]'); } catch (_) {}
       records.push({
         hits,
         acc: `${acc}%`,
@@ -520,14 +526,14 @@
         date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
       });
       records.sort((a, b) => b.hits - a.hits);
-      localStorage.setItem('tb_leaderboard', JSON.stringify(records.slice(0, 15)));
+      _store.set('tb_leaderboard', JSON.stringify(records.slice(0, 15)));
     }
 
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('tb_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('tb_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
@@ -549,7 +555,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
     }
 

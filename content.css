@@ -257,3 +257,13 @@
   .editorial-title { font-size: 1.4rem; }
   .content-card h1 { font-size: 1.75rem; }
 }
+
+/* Respect OS reduced-motion preferences across all arcade pages */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

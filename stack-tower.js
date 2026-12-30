@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine (Web Audio API)
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
       // Pentatonic scale frequencies
       this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
     }
@@ -130,7 +134,7 @@
 
     toggle() {
       this.enabled = !this.enabled;
-      localStorage.setItem('db_sound_enabled', this.enabled ? 'true' : 'false');
+      _store.set('db_sound_enabled', this.enabled ? 'true' : 'false');
       return this.enabled;
     }
   }
@@ -229,7 +233,7 @@
       this.perfects = 0;
       this.combo = 0;
       this.maxCombo = 0;
-      this.bestScore = parseInt(localStorage.getItem('db_stack_tower_best') || '0', 10);
+      this.bestScore = parseInt(_store.get('db_stack_tower_best') || '0', 10);
 
       // Slices / Debris
       this.fallingBlocks = [];
@@ -580,7 +584,7 @@
       const isNewPb = this.floors > this.bestScore;
       if (isNewPb) {
         this.bestScore = this.floors;
-        localStorage.setItem('db_stack_tower_best', this.bestScore.toString());
+        _store.set('db_stack_tower_best', this.bestScore.toString());
         this.dom.hudBest.textContent = this.bestScore;
       }
 
@@ -680,7 +684,7 @@
     saveScoreToLeaderboard(floors, perfects) {
       if (floors <= 0) return;
       try {
-        const list = JSON.parse(localStorage.getItem('db_stack_tower_scores') || '[]');
+        const list = JSON.parse(_store.get('db_stack_tower_scores') || '[]');
         const rank = this.calculateRank(floors).title;
         list.push({
           score: floors,
@@ -690,7 +694,7 @@
         });
         list.sort((a, b) => b.score - a.score);
         const top10 = list.slice(0, 10);
-        localStorage.setItem('db_stack_tower_scores', JSON.stringify(top10));
+        _store.set('db_stack_tower_scores', JSON.stringify(top10));
       } catch (e) {
         console.error('Failed to save score:', e);
       }
@@ -700,7 +704,7 @@
       const tbody = this.dom.leaderboardTbody;
       tbody.innerHTML = '';
       try {
-        const list = JSON.parse(localStorage.getItem('db_stack_tower_scores') || '[]');
+        const list = JSON.parse(_store.get('db_stack_tower_scores') || '[]');
         if (list.length === 0) {
           this.dom.leaderboardEmpty.classList.remove('hidden');
         } else {

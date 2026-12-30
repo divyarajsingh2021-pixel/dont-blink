@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -231,8 +235,8 @@
       this.lastDeltaMs = 0;
       this.lastTickSec = 0;
 
-      this.attemptsCount = parseInt(localStorage.getItem('p10_attempts') || '0', 10);
-      this.bestDeltaMs = parseInt(localStorage.getItem('p10_best_delta') || '9999', 10);
+      this.attemptsCount = parseInt(_store.get('p10_attempts') || '0', 10);
+      this.bestDeltaMs = parseInt(_store.get('p10_best_delta') || '9999', 10);
       this.rivalTarget = null;
 
       this.updateHud();
@@ -399,12 +403,12 @@
       }
 
       this.attemptsCount++;
-      localStorage.setItem('p10_attempts', this.attemptsCount.toString());
+      _store.set('p10_attempts', this.attemptsCount.toString());
 
       let isNewPb = false;
       if (deltaMs < this.bestDeltaMs) {
         this.bestDeltaMs = deltaMs;
-        localStorage.setItem('p10_best_delta', deltaMs.toString());
+        _store.set('p10_best_delta', deltaMs.toString());
         isNewPb = true;
       }
 
@@ -478,15 +482,15 @@
 
     saveRecentAttempt(sec, deltaMs) {
       let attempts = [];
-      try { attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]'); } catch (_) {}
+      try { attempts = JSON.parse(_store.get('p10_recent_history') || '[]'); } catch (_) {}
       attempts.unshift({ sec: sec.toFixed(3), delta: deltaMs });
-      localStorage.setItem('p10_recent_history', JSON.stringify(attempts.slice(0, 5)));
+      _store.set('p10_recent_history', JSON.stringify(attempts.slice(0, 5)));
       this.renderRecentAttempts();
     }
 
     renderRecentAttempts() {
       let attempts = [];
-      try { attempts = JSON.parse(localStorage.getItem('p10_recent_history') || '[]'); } catch (_) {}
+      try { attempts = JSON.parse(_store.get('p10_recent_history') || '[]'); } catch (_) {}
       this.attemptsPills.innerHTML = '';
       if (attempts.length === 0) {
         this.attemptsPills.innerHTML = '<span style="font-size:0.75rem; color:#64748b;">No recent attempts</span>';
@@ -502,7 +506,7 @@
 
     saveLeaderboard(sec, deltaMs, rankTitle) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('p10_leaderboard') || '[]'); } catch (_) {}
       records.push({
         stopTime: `${sec.toFixed(3)}s`,
         delta: `±${deltaMs}ms`,
@@ -511,14 +515,14 @@
         mode: this.mode.toUpperCase()
       });
       records.sort((a, b) => a.deltaNum - b.deltaNum);
-      localStorage.setItem('p10_leaderboard', JSON.stringify(records.slice(0, 15)));
+      _store.set('p10_leaderboard', JSON.stringify(records.slice(0, 15)));
     }
 
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('p10_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('p10_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
@@ -545,7 +549,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
     }
 
