@@ -457,7 +457,8 @@
       this.updateDailyStreak();
 
       // Achievements
-      this.unlockedAchievements = JSON.parse(localStorage.getItem('db_achievements') || '[]');
+      this.unlockedAchievements = [];
+      try { this.unlockedAchievements = JSON.parse(localStorage.getItem('db_achievements') || '[]'); } catch (_) {}
       this.updateAchievementBadge();
     }
 
@@ -1093,7 +1094,8 @@
     // Leaderboard System
     // -----------------------------------------------------------------------
     saveLeaderboardRecord(record) {
-      const records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]'); } catch (_) {}
       records.push(record);
       // Sort ascending by fastest avg reaction time
       records.sort((a, b) => a.avg - b.avg);
@@ -1105,7 +1107,8 @@
     renderLeaderboard(filter = 'all') {
       const tbody = document.getElementById('leaderboard-tbody');
       const emptyState = document.getElementById('leaderboard-empty');
-      const records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]');
+      let records = [];
+      try { records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]'); } catch (_) {}
 
       const filtered = filter === 'all' ? records : records.filter(r => r.mode === filter);
 

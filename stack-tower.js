@@ -337,9 +337,11 @@
         this.showLeaderboard();
       });
 
-      this.dom.btnOpenPrivacy.addEventListener('click', () => {
-        this.dom.privacyModal.classList.remove('hidden');
-      });
+      if (this.dom.btnOpenPrivacy) {
+        this.dom.btnOpenPrivacy.addEventListener('click', () => {
+          this.dom.privacyModal.classList.remove('hidden');
+        });
+      }
 
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => {

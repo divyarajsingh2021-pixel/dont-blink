@@ -48,5 +48,38 @@ jobs:
               }
             }
           }
+          const pairs = [
+            ["index.html", "script.js", "style.css"],
+            ["chimp-memory.html", "chimp-memory.js", "chimp-memory.css"],
+            ["color-rush.html", "color-rush.js", "color-rush.css"],
+            ["math-sprint.html", "math-sprint.js", "math-sprint.css"],
+            ["pattern-simon.html", "pattern-simon.js", "pattern-simon.css"],
+            ["perfect-10.html", "perfect-10.js", "perfect-10.css"],
+            ["stack-tower.html", "stack-tower.js", "stack-tower.css"],
+            ["stealth-dodge.html", "stealth-dodge.js", "stealth-dodge.css"],
+            ["target-blitz.html", "target-blitz.js", "target-blitz.css"],
+            ["typing-blitz.html", "typing-blitz.js", "typing-blitz.css"],
+          ];
+          for (const [htmlFile, jsFile, cssFile] of pairs) {
+            const html = fs.readFileSync(htmlFile, "utf8");
+            const js = fs.readFileSync(jsFile, "utf8");
+            const css = fs.readFileSync(cssFile, "utf8");
+            const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+            for (const m of js.matchAll(/(?:this\.)?([a-zA-Z0-9_]+)\s*[:=]\s*document\.getElementById\(\x27([^\x27]+)\x27\)/g)) {
+              const [, prop, id] = m;
+              if (ids.has(id)) continue;
+              const unguarded = new RegExp(`\\b${prop}\\.addEventListener\\(`);
+              const guarded = new RegExp(`if\\s*\\((?:this\\.(?:dom\\.)?)?${prop}\\)`);
+              if (unguarded.test(js) && !guarded.test(js)) {
+                throw new Error(`${jsFile}: unguarded addEventListener on missing #${id}`);
+              }
+            }
+            const definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
+            for (const m of css.matchAll(/var\((--[a-zA-Z0-9_-]+)(?!\s*,)/g)) {
+              if (!definedVars.has(m[1])) {
+                throw new Error(`${cssFile}: undefined CSS variable ${m[1]}`);
+              }
+            }
+          }
           JSON.parse(fs.readFileSync("vercel.json", "utf8"));
           '
