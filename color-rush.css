@@ -803,3 +803,7 @@ html, body {
   .share-actions-grid { grid-template-columns: 1fr; }
   .modal-footer-actions { flex-direction: column; }
 }
+
+.rival-outcome { background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; text-align: center; }
+.rival-outcome-header { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 4px; }
+.rival-outcome-body { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }

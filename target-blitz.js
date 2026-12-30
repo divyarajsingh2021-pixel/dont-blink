@@ -278,6 +278,13 @@
       this.btnShareWhatsapp.addEventListener('click', () => this.shareWhatsApp());
       this.btnChallengeFriend.addEventListener('click', () => this.copyChallengeLink());
       this.btnDownloadCard.addEventListener('click', () => this.exportResultCard());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.leaderboardModal.classList.add('hidden');
+          if (this.privacyModal) this.privacyModal.classList.add('hidden');
+        }
+      });
     }
 
     startBlitz() {
@@ -565,16 +572,20 @@
 
     copyChallengeLink() {
       const link = this.getShareableLink();
-      navigator.clipboard.writeText(link).then(() => {
-        this.showToast(`Duel link copied! Beat ${this.hits} Hits`);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          this.showToast(`Duel link copied! Beat ${this.hits} Hits`);
+        }).catch(() => this.showToast('Link: ' + link));
+      } else {
+        this.showToast('Link: ' + link);
+      }
     }
 
     shareWhatsApp() {
       const rank = getAimRank(this.hits);
       const link = this.getShareableLink();
       const text = `🎯 TARGET BLITZ: I scored ${this.hits} hits in 30 seconds (${rank.title} ${rank.icon})! Can your aim beat me? Play here:\n${link}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     exportResultCard() {

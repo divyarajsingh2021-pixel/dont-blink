@@ -266,6 +266,13 @@
       this.btnShareWhatsapp.addEventListener('click', () => this.shareWhatsApp());
       this.btnChallengeFriend.addEventListener('click', () => this.copyChallengeLink());
       this.btnDownloadCard.addEventListener('click', () => this.exportResultCard());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.leaderboardModal.classList.add('hidden');
+          if (this.privacyModal) this.privacyModal.classList.add('hidden');
+        }
+      });
     }
 
     startRush() {
@@ -414,6 +421,22 @@
         pbBadge.classList.add('hidden');
       }
 
+      const rivalBox = document.getElementById('rival-comparison-box');
+      if (this.rivalTarget && rivalBox) {
+        rivalBox.classList.remove('hidden');
+        const diff = finalLevel - this.rivalTarget.level;
+        const outcomeEl = document.getElementById('rival-outcome-text');
+        if (diff > 0) {
+          outcomeEl.textContent = `You beat ${this.rivalTarget.name} by +${diff} level${diff > 1 ? 's' : ''}! 🏆`;
+        } else if (diff === 0) {
+          outcomeEl.textContent = `TIE with ${this.rivalTarget.name} at Level ${finalLevel}!`;
+        } else {
+          outcomeEl.textContent = `${this.rivalTarget.name} reached ${Math.abs(diff)} level${Math.abs(diff) > 1 ? 's' : ''} higher. Try again!`;
+        }
+      } else if (rivalBox) {
+        rivalBox.classList.add('hidden');
+      }
+
       this.saveLeaderboard(finalLevel, rank.title);
       this.gameOverModal.classList.remove('hidden');
     }
@@ -478,16 +501,20 @@
 
     copyChallengeLink() {
       const link = this.getShareableLink();
-      navigator.clipboard.writeText(link).then(() => {
-        this.showToast(`Copied Duel Link! Beat Level ${this.level}`);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          this.showToast(`Copied Duel Link! Beat Level ${this.level}`);
+        }).catch(() => this.showToast('Link: ' + link));
+      } else {
+        this.showToast('Link: ' + link);
+      }
     }
 
     shareWhatsApp() {
       const rank = getRank(this.level);
       const link = this.getShareableLink();
       const text = `🎨 COLOR RUSH: I reached Level ${this.level} (${rank.title} ${rank.icon})! Can your optical vision beat me? Play here:\n${link}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     exportResultCard() {

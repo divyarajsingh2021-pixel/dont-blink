@@ -358,6 +358,12 @@
 
       // Keyboard space
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.dom.leaderboardModal.classList.add('hidden');
+          this.dom.privacyModal.classList.add('hidden');
+          return;
+        }
+        if (e.code === 'Space' && (!this.dom.leaderboardModal.classList.contains('hidden') || !this.dom.privacyModal.classList.contains('hidden'))) return;
         if (e.code === 'Space') {
           e.preventDefault();
           if (!this.isPlaying && this.dom.gameOverModal.classList.contains('hidden')) {
@@ -725,7 +731,7 @@
     shareWhatsApp() {
       const duelUrl = this.getDuelUrl();
       const text = `🏗️ I stacked a ${this.floors}-floor tower in STACK TOWER! Can you beat my timing and reach higher? Play: ${duelUrl}`;
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     copyDuelLink() {
