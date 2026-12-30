@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          for f in *.js; do
+            node --check "$f"
+          done
+      - name: Validate HTML viewports and local asset links
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          for (const file of fs.readdirSync(".").filter((f) => f.endsWith(".html"))) {
+            const html = fs.readFileSync(file, "utf8");
+            if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?/i.test(html)) {
+              throw new Error(`${file}: viewport blocks pinch-to-zoom`);
+            }
+            for (const m of html.matchAll(/(?:href|src)="([^"#?:]+)"/g)) {
+              const ref = m[1].replace(/^\/+/, "");
+              if (!ref || /^(https?:|mailto:|data:)/.test(ref)) continue;
+              if (!fs.existsSync(ref) && !fs.existsSync(ref + ".html")) {
+                throw new Error(`${file}: broken local ref ${m[1]}`);
+              }
+            }
+          }
+          '
