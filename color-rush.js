@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine (Web Audio API)
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -205,7 +209,7 @@
       this.timeLeft = 15.0;
       this.timerInterval = null;
       this.isRunning = false;
-      this.bestLevel = parseInt(localStorage.getItem('cr_best_level') || '0', 10);
+      this.bestLevel = parseInt(_store.get('cr_best_level') || '0', 10);
       this.rivalTarget = null;
 
       this.updateSoundIcons();
@@ -278,6 +282,7 @@
     startRush() {
       this.level = 1;
       this.timeLeft = 15.0;
+      this.endTime = performance.now() + 15000;
       this.isRunning = true;
       this.hudLevel.textContent = this.level;
       this.hudTimer.textContent = this.timeLeft.toFixed(1);
@@ -291,7 +296,7 @@
 
     tick() {
       if (!this.isRunning) return;
-      this.timeLeft -= 0.1;
+      this.timeLeft = Math.max(0, (this.endTime - performance.now()) / 1000);
 
       if (this.timeLeft <= 3.5) {
         this.hudTimer.classList.add('low-time');
@@ -367,7 +372,9 @@
       this.particles.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, color);
 
       // +1.0s bonus time (max 20.0s)
-      this.timeLeft = Math.min(20.0, this.timeLeft + 1.0);
+      const _now = performance.now();
+      this.endTime = Math.min(_now + 20000, this.endTime + 1000);
+      this.timeLeft = (this.endTime - _now) / 1000;
       this.level++;
       this.hudLevel.textContent = this.level;
 
@@ -378,7 +385,9 @@
       this.sound.playWrong();
 
       // -3.0s penalty
-      this.timeLeft = Math.max(0, this.timeLeft - 3.0);
+      const _now = performance.now();
+      this.endTime = Math.max(_now, this.endTime - 3000);
+      this.timeLeft = (this.endTime - _now) / 1000;
       this.hudTimer.textContent = this.timeLeft.toFixed(1);
 
       tile.style.filter = 'brightness(0.3)';
@@ -399,7 +408,7 @@
 
       if (finalLevel > this.bestLevel) {
         this.bestLevel = finalLevel;
-        localStorage.setItem('cr_best_level', finalLevel.toString());
+        _store.set('cr_best_level', finalLevel.toString());
         this.hudBest.textContent = `Lvl ${this.bestLevel}`;
         isNewPb = true;
       }
@@ -443,21 +452,21 @@
 
     saveLeaderboard(level, rankTitle) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('cr_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('cr_leaderboard') || '[]'); } catch (_) {}
       records.push({
         level,
         rank: rankTitle,
         date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
       });
       records.sort((a, b) => b.level - a.level);
-      localStorage.setItem('cr_leaderboard', JSON.stringify(records.slice(0, 15)));
+      _store.set('cr_leaderboard', JSON.stringify(records.slice(0, 15)));
     }
 
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('cr_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('cr_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
@@ -478,7 +487,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
     }
 

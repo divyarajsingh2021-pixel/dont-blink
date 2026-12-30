@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Synthesis Engine (Zero External Audio Files Needed)
@@ -404,6 +408,7 @@
       // Timers & Timestamps
       this.waitTimeout = null;
       this.fakeTimeout = null;
+      this.finishTimeout = null;
       this.readyTimestamp = 0;
       this.currentRoundMs = 0;
 
@@ -438,27 +443,27 @@
     // -----------------------------------------------------------------------
     loadStoredData() {
       // Sound Preference
-      const soundPref = localStorage.getItem('db_sound_enabled');
+      const soundPref = _store.get('db_sound_enabled');
       this.sound.enabled = soundPref !== null ? soundPref === 'true' : true;
       this.updateSoundIcons();
 
       // Theme Preference
-      const themePref = localStorage.getItem('db_theme') || 'cyber';
+      const themePref = _store.get('db_theme') || 'cyber';
       document.body.setAttribute('data-theme', themePref);
       this.highlightActiveTheme(themePref);
 
       // Games Count
-      this.gamesPlayed = parseInt(localStorage.getItem('db_games_count') || '0', 10);
+      this.gamesPlayed = parseInt(_store.get('db_games_count') || '0', 10);
 
       // Personal Best
-      this.pb = parseInt(localStorage.getItem('db_pb_score') || '0', 10);
+      this.pb = parseInt(_store.get('db_pb_score') || '0', 10);
 
       // Daily Streaks
       this.updateDailyStreak();
 
       // Achievements
       this.unlockedAchievements = [];
-      try { this.unlockedAchievements = JSON.parse(localStorage.getItem('db_achievements') || '[]'); } catch (_) {}
+      try { this.unlockedAchievements = JSON.parse(_store.get('db_achievements') || '[]'); } catch (_) {}
       this.updateAchievementBadge();
     }
 
@@ -468,9 +473,9 @@
     }
 
     updateDailyStreak() {
-      const lastDailyDate = localStorage.getItem('db_last_daily_date');
+      const lastDailyDate = _store.get('db_last_daily_date');
       const today = this.getTodayDateString();
-      let streak = parseInt(localStorage.getItem('db_daily_streak') || '0', 10);
+      let streak = parseInt(_store.get('db_daily_streak') || '0', 10);
 
       if (lastDailyDate) {
         const lastDate = new Date(lastDailyDate);
@@ -479,7 +484,7 @@
         if (diffDays > 1) {
           // Streak broken
           streak = 0;
-          localStorage.setItem('db_daily_streak', '0');
+          _store.set('db_daily_streak', '0');
         }
       }
       this.dailyStreak = streak;
@@ -869,7 +874,12 @@
         // If Sudden Death mode, false start ends game immediately!
         if (this.currentMode === 'sudden') {
           msgEl.textContent = 'Sudden Death failure! Only 1 strike allowed.';
-          setTimeout(() => this.finishGame(), 1100);
+          this.setStage('FALSE_START');
+          if (this.finishTimeout) clearTimeout(this.finishTimeout);
+          this.finishTimeout = setTimeout(() => {
+            this.finishTimeout = null;
+            this.finishGame();
+          }, 1100);
           return;
         }
 
@@ -951,6 +961,10 @@
         clearTimeout(this.fakeTimeout);
         this.fakeTimeout = null;
       }
+      if (this.finishTimeout) {
+        clearTimeout(this.finishTimeout);
+        this.finishTimeout = null;
+      }
     }
 
     // -----------------------------------------------------------------------
@@ -981,7 +995,7 @@
     finishGame() {
       this.cancelTimers();
       this.gamesPlayed++;
-      localStorage.setItem('db_games_count', this.gamesPlayed.toString());
+      _store.set('db_games_count', this.gamesPlayed.toString());
 
       // If sudden death ended prematurely with 0 rounds
       if (this.roundScores.length === 0) {
@@ -1001,18 +1015,18 @@
       let isNewPb = false;
       if (this.pb === 0 || avgMs < this.pb) {
         this.pb = avgMs;
-        localStorage.setItem('db_pb_score', avgMs.toString());
+        _store.set('db_pb_score', avgMs.toString());
         isNewPb = true;
       }
 
       // Daily Challenge Streak Increment
       if (this.currentMode === 'daily') {
         const today = this.getTodayDateString();
-        const lastDaily = localStorage.getItem('db_last_daily_date');
+        const lastDaily = _store.get('db_last_daily_date');
         if (lastDaily !== today) {
           this.dailyStreak++;
-          localStorage.setItem('db_daily_streak', this.dailyStreak.toString());
-          localStorage.setItem('db_last_daily_date', today);
+          _store.set('db_daily_streak', this.dailyStreak.toString());
+          _store.set('db_last_daily_date', today);
           this.unlockAchievement('daily_devotee');
         }
       }
@@ -1095,20 +1109,20 @@
     // -----------------------------------------------------------------------
     saveLeaderboardRecord(record) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('db_leaderboard') || '[]'); } catch (_) {}
       records.push(record);
       // Sort ascending by fastest avg reaction time
       records.sort((a, b) => a.avg - b.avg);
       // Keep top 20
       const trimmed = records.slice(0, 20);
-      localStorage.setItem('db_leaderboard', JSON.stringify(trimmed));
+      _store.set('db_leaderboard', JSON.stringify(trimmed));
     }
 
     renderLeaderboard(filter = 'all') {
       const tbody = document.getElementById('leaderboard-tbody');
       const emptyState = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('db_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('db_leaderboard') || '[]'); } catch (_) {}
 
       const filtered = filter === 'all' ? records : records.filter(r => r.mode === filter);
 
@@ -1140,7 +1154,7 @@
     unlockAchievement(id) {
       if (this.unlockedAchievements.includes(id)) return;
       this.unlockedAchievements.push(id);
-      localStorage.setItem('db_achievements', JSON.stringify(this.unlockedAchievements));
+      _store.set('db_achievements', JSON.stringify(this.unlockedAchievements));
 
       const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
       if (def) {
@@ -1192,7 +1206,7 @@
     // -----------------------------------------------------------------------
     setTheme(themeName) {
       document.body.setAttribute('data-theme', themeName);
-      localStorage.setItem('db_theme', themeName);
+      _store.set('db_theme', themeName);
       this.highlightActiveTheme(themeName);
       this.sound.playClick();
       this.showToast(`Theme updated to ${themeName.toUpperCase()}`, '🎨');
@@ -1206,7 +1220,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
       if (this.sound.enabled) {
         this.sound.playClick();

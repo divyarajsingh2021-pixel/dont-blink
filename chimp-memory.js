@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
     }
 
     init() {
@@ -228,7 +232,7 @@
       this.maxStrikes = 3;
       this.hasHiddenNumbers = false;
       this.activeTileElements = [];
-      this.bestScore = parseInt(localStorage.getItem('cm_best_score') || '0', 10);
+      this.bestScore = parseInt(_store.get('cm_best_score') || '0', 10);
       this.rivalTarget = null;
 
       this.updateSoundIcons();
@@ -430,7 +434,7 @@
       let isNewPb = false;
       if (finalScore > this.bestScore) {
         this.bestScore = finalScore;
-        localStorage.setItem('cm_best_score', finalScore.toString());
+        _store.set('cm_best_score', finalScore.toString());
         this.hudBest.textContent = this.bestScore;
         isNewPb = true;
       }
@@ -475,21 +479,21 @@
 
     saveLeaderboard(numbers, rankTitle) {
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('cm_leaderboard') || '[]'); } catch (_) {}
       records.push({
         numbers,
         rank: rankTitle,
         date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
       });
       records.sort((a, b) => b.numbers - a.numbers);
-      localStorage.setItem('cm_leaderboard', JSON.stringify(records.slice(0, 15)));
+      _store.set('cm_leaderboard', JSON.stringify(records.slice(0, 15)));
     }
 
     renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const empty = document.getElementById('leaderboard-empty');
       let records = [];
-      try { records = JSON.parse(localStorage.getItem('cm_leaderboard') || '[]'); } catch (_) {}
+      try { records = JSON.parse(_store.get('cm_leaderboard') || '[]'); } catch (_) {}
       tbody.innerHTML = '';
       if (records.length === 0) {
         empty.classList.remove('hidden');
@@ -510,7 +514,7 @@
 
     toggleSound() {
       this.sound.enabled = !this.sound.enabled;
-      localStorage.setItem('db_sound_enabled', this.sound.enabled.toString());
+      _store.set('db_sound_enabled', this.sound.enabled.toString());
       this.updateSoundIcons();
     }
 

@@ -6,6 +6,10 @@
 
 (() => {
   'use strict';
+  const _store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
 
   // =========================================================================
   // 1. Audio Engine (Web Audio API)
@@ -13,7 +17,7 @@
   class SoundFX {
     constructor() {
       this.ctx = null;
-      this.enabled = localStorage.getItem('db_sound_enabled') !== 'false';
+      this.enabled = _store.get('db_sound_enabled') !== 'false';
       // Harmonic tones for Green, Red, Yellow, Blue
       this.padFreqs = [329.63, 440.00, 554.37, 659.25]; // E4, A4, C#5, E5
     }
@@ -101,7 +105,7 @@
 
     toggle() {
       this.enabled = !this.enabled;
-      localStorage.setItem('db_sound_enabled', this.enabled ? 'true' : 'false');
+      _store.set('db_sound_enabled', this.enabled ? 'true' : 'false');
       return this.enabled;
     }
   }
@@ -194,7 +198,7 @@
       this.sequence = [];
       this.playerStep = 0;
       this.totalTaps = 0;
-      this.bestScore = parseInt(localStorage.getItem('db_simon_best') || '0', 10);
+      this.bestScore = parseInt(_store.get('db_simon_best') || '0', 10);
 
       // Challenger
       this.rivalTarget = null;
@@ -483,7 +487,7 @@
       const isNewPb = finalScore > this.bestScore;
       if (isNewPb) {
         this.bestScore = finalScore;
-        localStorage.setItem('db_simon_best', this.bestScore.toString());
+        _store.set('db_simon_best', this.bestScore.toString());
         this.dom.hudBest.textContent = this.bestScore;
       }
 
@@ -584,7 +588,7 @@
     saveScoreToLeaderboard(score, taps) {
       if (score <= 0) return;
       try {
-        const list = JSON.parse(localStorage.getItem('db_simon_scores') || '[]');
+        const list = JSON.parse(_store.get('db_simon_scores') || '[]');
         const rank = this.calculateRank(score).title;
         list.push({
           score: score,
@@ -594,7 +598,7 @@
         });
         list.sort((a, b) => b.score - a.score);
         const top10 = list.slice(0, 10);
-        localStorage.setItem('db_simon_scores', JSON.stringify(top10));
+        _store.set('db_simon_scores', JSON.stringify(top10));
       } catch (e) {
         console.error('Failed to save score:', e);
       }
@@ -604,7 +608,7 @@
       const tbody = this.dom.leaderboardTbody;
       tbody.innerHTML = '';
       try {
-        const list = JSON.parse(localStorage.getItem('db_simon_scores') || '[]');
+        const list = JSON.parse(_store.get('db_simon_scores') || '[]');
         if (list.length === 0) {
           this.dom.leaderboardEmpty.classList.remove('hidden');
         } else {
