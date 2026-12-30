@@ -19,15 +19,26 @@ jobs:
           for f in *.js; do
             node --check "$f"
           done
-      - name: Validate HTML viewports and local asset links
+      - name: Validate HTML viewports, links, canonicals, and game nav
         run: |
           node -e '
           const fs = require("fs");
-          const path = require("path");
+          const infoPages = new Set(["about.html", "contact.html", "privacy.html", "terms.html"]);
+          const gameRoutes = ["/", "/color-rush", "/perfect-10", "/target-blitz", "/chimp-memory", "/typing-blitz", "/math-sprint", "/stack-tower", "/pattern-simon", "/stealth-dodge"];
           for (const file of fs.readdirSync(".").filter((f) => f.endsWith(".html"))) {
             const html = fs.readFileSync(file, "utf8");
             if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?/i.test(html)) {
               throw new Error(`${file}: viewport blocks pinch-to-zoom`);
+            }
+            if (!/rel="canonical"/.test(html)) {
+              throw new Error(`${file}: missing canonical link`);
+            }
+            if (!infoPages.has(file)) {
+              for (const route of gameRoutes) {
+                if (!html.includes(`href="${route}"`)) {
+                  throw new Error(`${file}: missing nav link to ${route}`);
+                }
+              }
             }
             for (const m of html.matchAll(/(?:href|src)="([^"#?:]+)"/g)) {
               const ref = m[1].replace(/^\/+/, "");
@@ -37,4 +48,5 @@ jobs:
               }
             }
           }
+          JSON.parse(fs.readFileSync("vercel.json", "utf8"));
           '

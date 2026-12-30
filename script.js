@@ -569,6 +569,12 @@
 
       // Spacebar Keyboard Navigation
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const wasGameOver = !this.gameOverModal.classList.contains('hidden');
+          this.closeAllModals();
+          if (wasGameOver) this.setStage('IDLE');
+          return;
+        }
         if (e.code === 'Space') {
           // If modal open, trigger Rematch or Next
           if (!this.gameOverModal.classList.contains('hidden')) {
@@ -576,6 +582,8 @@
             this.btnRematch.click();
             return;
           }
+          // Ignore Space when another modal (theme, leaderboard, etc.) is open
+          if (document.querySelector('.modal-overlay:not(.hidden)')) return;
           if (!this.stageRoundResult.classList.contains('active')) {
             // Trigger arena action
             e.preventDefault();

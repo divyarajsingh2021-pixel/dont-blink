@@ -122,6 +122,8 @@ html, body {
   padding: 3px;
   gap: 3px;
   overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
 }
 
 .arcade-tab-btn {
@@ -136,6 +138,7 @@ html, body {
   color: var(--text-muted);
   white-space: nowrap;
   transition: all var(--transition-fast);
+  flex-shrink: 0;
 }
 
 .arcade-tab-btn:hover { color: #fff; }
