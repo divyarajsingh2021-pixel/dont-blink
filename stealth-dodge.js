@@ -211,6 +211,9 @@
       this.grazes = 0;
       this.velocityMultiplier = 1.0;
       this.bestTime = parseFloat(_store.get('db_dodge_best') || '0.00');
+      this.gameOverTimer = null;
+      this.grazeTimer = null;
+      this.toastTimer = null;
 
       // Key states
       this.keys = {};
@@ -336,6 +339,9 @@
           return;
         }
         if (e.code === 'Space' && (!this.dom.leaderboardModal.classList.contains('hidden'))) return;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+          e.preventDefault();
+        }
         this.keys[e.code] = true;
         if (e.code === 'Space') {
           e.preventDefault();
@@ -384,6 +390,7 @@
     }
 
     startGame() {
+      if (this.gameOverTimer) { clearTimeout(this.gameOverTimer); this.gameOverTimer = null; }
       this.sound.init();
       this.isPlaying = true;
       this.startTime = performance.now();
@@ -467,7 +474,8 @@
 
       this.dom.hudGrazes.textContent = `${this.grazes} ⚡`;
       this.dom.grazeBadge.classList.remove('hidden');
-      setTimeout(() => this.dom.grazeBadge.classList.add('hidden'), 500);
+      if (this.grazeTimer) clearTimeout(this.grazeTimer);
+      this.grazeTimer = setTimeout(() => this.dom.grazeBadge.classList.add('hidden'), 500);
 
       this.particles.burst(this.ship.x, this.ship.y, '#f59e0b', 12);
     }
@@ -534,7 +542,9 @@
         this.dom.rivalBox.classList.add('hidden');
       }
 
-      setTimeout(() => {
+      if (this.gameOverTimer) clearTimeout(this.gameOverTimer);
+      this.gameOverTimer = setTimeout(() => {
+        this.gameOverTimer = null;
         this.dom.gameOverModal.classList.remove('hidden');
       }, 700);
     }
@@ -657,7 +667,8 @@
     showToast(message) {
       this.dom.toastMsg.textContent = message;
       this.dom.toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => {
         this.dom.toast.classList.add('hidden');
       }, 2500);
     }

@@ -199,6 +199,10 @@
       this.playerStep = 0;
       this.totalTaps = 0;
       this.bestScore = parseInt(_store.get('db_simon_best') || '0', 10);
+      this.roundTimer = null;
+      this.seqTimer = null;
+      this.gameOverTimer = null;
+      this.toastTimer = null;
 
       // Challenger
       this.rivalTarget = null;
@@ -269,6 +273,7 @@
 
       this.dom.pads.forEach((pad, idx) => {
         pad.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
           this.handlePadInput(idx);
         });
@@ -368,7 +373,14 @@
       }
     }
 
+    clearTimers() {
+      if (this.roundTimer) { clearTimeout(this.roundTimer); this.roundTimer = null; }
+      if (this.seqTimer) { clearTimeout(this.seqTimer); this.seqTimer = null; }
+      if (this.gameOverTimer) { clearTimeout(this.gameOverTimer); this.gameOverTimer = null; }
+    }
+
     startGame() {
+      this.clearTimers();
       this.sound.init();
       this.isPlaying = true;
       this.sequence = [];
@@ -401,7 +413,11 @@
       this.dom.hudStep.textContent = `0 / ${len}`;
 
       // Delay slightly before playing sequence
-      setTimeout(() => this.playSequence(), 600);
+      if (this.roundTimer) clearTimeout(this.roundTimer);
+      this.roundTimer = setTimeout(() => {
+        this.roundTimer = null;
+        this.playSequence();
+      }, 600);
     }
 
     playSequence() {
@@ -425,7 +441,7 @@
         this.flashPad(padIdx, stepDuration);
         i++;
 
-        setTimeout(playNextStep, stepDuration + gapDuration);
+        this.seqTimer = setTimeout(playNextStep, stepDuration + gapDuration);
       };
 
       playNextStep();
@@ -470,7 +486,11 @@
           const score = this.sequence.length;
           this.dom.hudScore.textContent = score.toString();
 
-          setTimeout(() => this.nextRound(), 900);
+          if (this.roundTimer) clearTimeout(this.roundTimer);
+          this.roundTimer = setTimeout(() => {
+            this.roundTimer = null;
+            this.nextRound();
+          }, 900);
         }
       } else {
         // Wrong step! Game over
@@ -536,7 +556,9 @@
         this.dom.rivalBox.classList.add('hidden');
       }
 
-      setTimeout(() => {
+      if (this.gameOverTimer) clearTimeout(this.gameOverTimer);
+      this.gameOverTimer = setTimeout(() => {
+        this.gameOverTimer = null;
         this.dom.gameOverModal.classList.remove('hidden');
       }, 600);
     }
@@ -660,7 +682,8 @@
     showToast(message) {
       this.dom.toastMsg.textContent = message;
       this.dom.toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => {
         this.dom.toast.classList.add('hidden');
       }, 2500);
     }

@@ -234,6 +234,9 @@
       this.combo = 0;
       this.maxCombo = 0;
       this.bestScore = parseInt(_store.get('db_stack_tower_best') || '0', 10);
+      this.gameOverTimer = null;
+      this.comboTimer = null;
+      this.toastTimer = null;
 
       // Slices / Debris
       this.fallingBlocks = [];
@@ -313,6 +316,7 @@
       // Drop on canvas or arena click
       this.dom.gameArena.addEventListener('pointerdown', (e) => {
         if (!this.isPlaying) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
         this.dropBlock();
       });
@@ -435,6 +439,7 @@
     }
 
     startGame() {
+      if (this.gameOverTimer) { clearTimeout(this.gameOverTimer); this.gameOverTimer = null; }
       this.sound.init();
       this.isPlaying = true;
       this.floors = 0;
@@ -572,7 +577,8 @@
     showComboBadge(text) {
       this.dom.comboBadge.textContent = text;
       this.dom.comboBadge.classList.remove('hidden');
-      setTimeout(() => {
+      if (this.comboTimer) clearTimeout(this.comboTimer);
+      this.comboTimer = setTimeout(() => {
         this.dom.comboBadge.classList.add('hidden');
       }, 700);
     }
@@ -632,7 +638,9 @@
         this.dom.rivalBox.classList.add('hidden');
       }
 
-      setTimeout(() => {
+      if (this.gameOverTimer) clearTimeout(this.gameOverTimer);
+      this.gameOverTimer = setTimeout(() => {
+        this.gameOverTimer = null;
         this.dom.gameOverModal.classList.remove('hidden');
       }, 700);
     }
@@ -754,7 +762,8 @@
     showToast(message) {
       this.dom.toastMsg.textContent = message;
       this.dom.toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => {
         this.dom.toast.classList.add('hidden');
       }, 2500);
     }

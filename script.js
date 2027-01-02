@@ -531,6 +531,7 @@
     bindEvents() {
       // Tap / Click on the main play area
       const handlePlayAreaTrigger = (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         // Prevent action if clicking inside interactive buttons
         if (e.target.closest('button')) return;
         this.handleArenaInteraction(e);
@@ -663,7 +664,7 @@
       // Clear Leaderboard
       document.getElementById('btn-clear-scores').addEventListener('click', () => {
         if (confirm('Are you sure you want to clear your local Hall of Fame records?')) {
-          localStorage.removeItem('db_leaderboard');
+          try { localStorage.removeItem('db_leaderboard'); } catch (_) {}
           this.renderLeaderboard();
           this.showToast('Leaderboard reset.', '🗑️');
         }
