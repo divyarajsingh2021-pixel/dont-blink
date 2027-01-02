@@ -222,13 +222,14 @@
       const params = new URLSearchParams(window.location.search);
       const vs = params.get('vs');
       const name = params.get('challenger') || 'Rival';
-      if (vs && !isNaN(parseInt(vs, 10))) {
-        this.rivalTarget = { level: parseInt(vs, 10), name };
+      const parsedVs = parseInt(vs, 10);
+      if (!isNaN(parsedVs) && parsedVs > 0) {
+        this.rivalTarget = { level: parsedVs, name };
         this.challengerNameEl.textContent = name;
-        this.challengerScoreEl.textContent = `Level ${vs}`;
+        this.challengerScoreEl.textContent = `Level ${parsedVs}`;
         this.incomingBanner.classList.remove('hidden');
         this.challengeBadge.classList.remove('hidden');
-        this.challengeBadgeText.textContent = `Beat Lvl ${vs} (${name})`;
+        this.challengeBadgeText.textContent = `Beat Lvl ${parsedVs} (${name})`;
       }
     }
 
@@ -583,7 +584,8 @@
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2500);
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
     }
   }
 

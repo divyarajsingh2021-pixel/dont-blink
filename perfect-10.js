@@ -250,13 +250,14 @@
       const params = new URLSearchParams(window.location.search);
       const vs = params.get('vs');
       const name = params.get('challenger') || 'Rival';
-      if (vs && !isNaN(parseInt(vs, 10))) {
-        this.rivalTarget = { deltaMs: parseInt(vs, 10), name };
+      const parsedVs = parseInt(vs, 10);
+      if (!isNaN(parsedVs) && parsedVs >= 0) {
+        this.rivalTarget = { deltaMs: parsedVs, name };
         this.challengerNameEl.textContent = name;
-        this.challengerScoreEl.textContent = `±${vs}ms`;
+        this.challengerScoreEl.textContent = `±${parsedVs}ms`;
         this.incomingBanner.classList.remove('hidden');
         this.challengeBadge.classList.remove('hidden');
-        this.challengeBadgeText.textContent = `Beat ±${vs}ms (${name})`;
+        this.challengeBadgeText.textContent = `Beat ±${parsedVs}ms (${name})`;
       }
     }
 

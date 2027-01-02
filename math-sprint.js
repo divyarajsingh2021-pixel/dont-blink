@@ -230,6 +230,7 @@
       this.currentQuestionStart = 0;
       this.timeLimitMs = 2500;
       this.timerAnimationId = null;
+      this.gameOverTimer = null;
       this.questionDeadline = 0;
 
       // Current Equation
@@ -409,6 +410,7 @@
     }
 
     startGame() {
+      if (this.gameOverTimer) { clearTimeout(this.gameOverTimer); this.gameOverTimer = null; }
       this.sound.init();
       this.isPlaying = true;
       this.score = 0;
@@ -652,7 +654,8 @@
         this.dom.rivalBox.classList.add('hidden');
       }
 
-      setTimeout(() => {
+      if (this.gameOverTimer) clearTimeout(this.gameOverTimer);
+      this.gameOverTimer = setTimeout(() => {
         this.dom.gameOverModal.classList.remove('hidden');
       }, 500);
     }

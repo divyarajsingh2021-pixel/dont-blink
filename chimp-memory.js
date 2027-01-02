@@ -231,6 +231,8 @@
       this.strikes = 0;
       this.maxStrikes = 3;
       this.hasHiddenNumbers = false;
+      this.isLocked = false;
+      this.roundTimer = null;
       this.activeTileElements = [];
       this.bestScore = parseInt(_store.get('cm_best_score') || '0', 10);
       this.rivalTarget = null;
@@ -301,6 +303,8 @@
     }
 
     startGame() {
+      if (this.roundTimer) { clearTimeout(this.roundTimer); this.roundTimer = null; }
+      this.isLocked = false;
       this.currentNumbers = 4;
       this.strikes = 0;
       this.renderStrikes();
@@ -311,6 +315,7 @@
     renderRound() {
       this.expectedNext = 1;
       this.hasHiddenNumbers = false;
+      this.isLocked = false;
       this.chimpGrid.innerHTML = '';
       this.activeTileElements = [];
 
@@ -351,6 +356,8 @@
     }
 
     handleTileClick(e, tile, val) {
+      if (this.isLocked || tile.classList.contains('solved')) return;
+      if (e.button !== undefined && e.button !== 0) return;
       if (val === this.expectedNext) {
         // Correct tap!
         this.sound.playCorrect(val);
@@ -382,16 +389,18 @@
     }
 
     handleRoundSuccess() {
+      this.isLocked = true;
       this.sound.playLevelClear();
       this.currentNumbers++;
       this.hudScore.textContent = this.currentNumbers;
 
-      setTimeout(() => {
+      this.roundTimer = setTimeout(() => {
         this.renderRound();
       }, 500);
     }
 
     handleWrongTap(tile) {
+      this.isLocked = true;
       this.sound.playStrike();
       this.strikes++;
       this.renderStrikes();
@@ -408,9 +417,9 @@
       }
 
       if (this.strikes >= this.maxStrikes) {
-        setTimeout(() => this.gameOver(), 1200);
+        this.roundTimer = setTimeout(() => this.gameOver(), 1200);
       } else {
-        setTimeout(() => {
+        this.roundTimer = setTimeout(() => {
           this.renderRound(); // Retry round with new placement
         }, 1200);
       }

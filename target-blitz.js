@@ -228,13 +228,14 @@
       const params = new URLSearchParams(window.location.search);
       const vs = params.get('vs');
       const name = params.get('challenger') || 'Rival';
-      if (vs && !isNaN(parseInt(vs, 10))) {
-        this.rivalTarget = { hits: parseInt(vs, 10), name };
+      const parsedVs = parseInt(vs, 10);
+      if (!isNaN(parsedVs) && parsedVs > 0) {
+        this.rivalTarget = { hits: parsedVs, name };
         this.challengerNameEl.textContent = name;
-        this.challengerScoreEl.textContent = `${vs} hits`;
+        this.challengerScoreEl.textContent = `${parsedVs} hits`;
         this.incomingBanner.classList.remove('hidden');
         this.challengeBadge.classList.remove('hidden');
-        this.challengeBadgeText.textContent = `Beat ${vs} Hits (${name})`;
+        this.challengeBadgeText.textContent = `Beat ${parsedVs} Hits (${name})`;
       }
     }
 
@@ -363,6 +364,7 @@
       target.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (!this.isRunning) return;
+        if (e.button !== undefined && e.button !== 0) return;
         this.handleHit(e, target, id);
       });
 
